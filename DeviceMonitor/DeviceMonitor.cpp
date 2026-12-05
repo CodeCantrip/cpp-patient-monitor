@@ -18,15 +18,15 @@
     int main()
     {
 
-        int lowPulseAlarmLimit;
+       /* int lowPulseAlarmLimit;
         int highPulseAlarmLimit;
         int lowOxygenSatLimit;
-        int highOxygenSatLimit;
+        int highOxygenSatLimit;*/
 
 
         Alarms alarms; 
 
-        std::cin >> lowPulseAlarmLimit;
+       /* std::cin >> lowPulseAlarmLimit;
         alarms.setlowPulseAlarmLimit(lowPulseAlarmLimit);
 
         std::cin >> highPulseAlarmLimit;
@@ -36,61 +36,79 @@
         alarms.setLowOxygenSatLimit(lowOxygenSatLimit);
 
         std::cin >> highOxygenSatLimit;
-        alarms.setHighOxygenSatLimit(highOxygenSatLimit);
+        alarms.setHighOxygenSatLimit(highOxygenSatLimit);*/
 
         PulseRate pulseRate;
         OxygenSat oxygenSat;
+        DataLogger dataLogger;
         
 
-        Signal signal(true, true);
+        Signal signal(true);
         Monitor monitor = true;
         
         int recordCount = 0;
-
-        while (recordCount <=30 && monitor.isPowerOn()) {
+        dataLogger.openFile("fileName.csv");
+        while (recordCount <=180 && monitor.isPowerOn()) {
             if (signal.isVitalsDetected()) {
+                signal.generateSignalQuality();
                 pulseRate.generatePulseRate();
                 oxygenSat.generateOxygenSat();
+            
                 std::cout << "HR: " << pulseRate.getPulseRate() << "\n";
                 std::cout << "SpO2: " << oxygenSat.getOxygenSat() << "\n";
-    
+               
+
+                std::string signalStatus = "";
+                std::string pulseAlarm = "";
+                std::string oxygenAlarm = "";
+
+                if (!signal.isSignalQuality()) {
+                    signalStatus = "POOR SIGNAL QUALITY";
+                    std::cout << signalStatus << "\n";
+                }
 
                 if (alarms.isCriticalHeartRate(pulseRate.getPulseRate())) {
-                    std::cout << "CRITICAL HEART RATE " << pulseRate.getPulseRate() << "\n";
+                    pulseAlarm = "CRITICAL HEART RATE";
+                    std::cout << pulseAlarm << " " << pulseRate.getPulseRate() << "\n";
                 }
 
                 else {
                     if (alarms.isHighPulseRate(pulseRate.getPulseRate())) {
-                        std::cout << "ALARM HIGH HEART RATE " << pulseRate.getPulseRate() << "\n";
+                        pulseAlarm = "ALARM HIGH HEART RATE";
+                        std::cout << pulseAlarm << " " << pulseRate.getPulseRate() << "\n";
                     }
                     else if (alarms.isLowPulseRate(pulseRate.getPulseRate())) {
-
-                        std::cout << "ALARM LOW HEART RATE " << pulseRate.getPulseRate() << "\n";
+                        pulseAlarm = "ALARM LOW HEART RATE";
+                        std::cout << pulseAlarm << " " << pulseRate.getPulseRate() << "\n";
                     }
                 }
                 if (alarms.isCriticalOxygenSat(oxygenSat.getOxygenSat())) {
-                    std::cout << "CRITICAL OXYGEN SATURATION " << oxygenSat.getOxygenSat() << "\n";
+                    oxygenAlarm = "CRITICAL OXYGEN SATURATION";
+                    std::cout<< oxygenAlarm << " " << oxygenSat.getOxygenSat() << "\n";
 
                 }
                 else {
 
                     if (alarms.isLowOxygenSat(oxygenSat.getOxygenSat())) {
-                        std::cout << "AlARM LOW SPO2 " << oxygenSat.getOxygenSat() << "\n";
+                        oxygenAlarm = "LOW SPO2";
+                        std::cout << oxygenAlarm << " " << oxygenSat.getOxygenSat() << "\n";
                     }
 
                     else if (alarms.isHighOxygenSat(oxygenSat.getOxygenSat())) {
-                        std::cout << "ALARM HIGH SPO2 " << oxygenSat.getOxygenSat() << "\n";
+                        oxygenAlarm = "HIGH SPO2";
+                        std::cout << oxygenAlarm << " " << oxygenSat.getOxygenSat() << "\n";
                     }
                 }
+                dataLogger.writeMonitorInfo(pulseRate.getPulseRate(), oxygenSat.getOxygenSat(), signalStatus, pulseAlarm, oxygenAlarm
+                );
               
 
             }
 
             recordCount += 1;
-                if (recordCount == 30) {
+                if (recordCount == 180) {
                     monitor.setPowerOn(false);
                 }
-
 
                 if (!signal.isVitalsDetected()) {
 
@@ -98,6 +116,8 @@
                 }
                 std::this_thread::sleep_for(std::chrono::seconds(1));
             }
+        dataLogger.closeOutPutFile();
+
         }
 
    

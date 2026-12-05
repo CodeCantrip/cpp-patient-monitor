@@ -2,11 +2,11 @@
 class Alarms {
 private:
     bool bypassAlarm = false;
-    int lowPulseAlarmLimit = 30;
-    int highPulseAlarmLimit = 200;
+    int lowPulseAlarmLimit = 40;
+    int highPulseAlarmLimit = 170;
     int criticalHeartRate = 30;
-    int lowOxygenSatLimit = 50;
-    int highOxygenSatLimit = 100;
+    int lowOxygenSatLimit = 85;
+    int highOxygenSatLimit = 101;
     int criticalOxygenSat = 79;
 public:
     Alarms() {

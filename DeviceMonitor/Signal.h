@@ -1,13 +1,26 @@
 #pragma once
+#include <random>
 class Signal {
 private:
     bool vitalsDetected;
     bool signalQuality;
 
+
 public:
-    Signal(bool vitalsDetected, bool signalQuality) {
+    Signal(bool vitalsDetected) {
         this->vitalsDetected = vitalsDetected;
-        this->signalQuality = signalQuality;
+        generateSignalQuality();
+   
+    
+    }
+
+    void generateSignalQuality() {
+        static std::random_device rd;
+        static std::mt19937 gen(rd());
+
+        std::bernoulli_distribution dist(0.90);
+
+        signalQuality = dist(gen);
     }
 
     bool isVitalsDetected() {
@@ -20,9 +33,5 @@ public:
 
     void setVitalsDetected(bool vitalsDetected) {
         this->vitalsDetected = vitalsDetected;
-    }
-
-    void setSignalQuality(bool signalQuality) {
-        this->signalQuality = signalQuality;
     }
 };
