@@ -1,21 +1,24 @@
 #pragma once
+#include  <atomic>
+
+
 class Monitor {
 private:
-    bool powerOn;
+    std::atomic <bool> powerOn;
 
 
 public:
     Monitor(bool powerOn) {
-        this->powerOn = powerOn;
+        this->powerOn.store(powerOn);
 
     }
 
     bool isPowerOn() {
-        return powerOn;
+        return powerOn.load();
     }
 
     void setPowerOn(bool powerOn) {
-        this->powerOn = powerOn;
+        this->powerOn.store(powerOn);
     }
 
 
